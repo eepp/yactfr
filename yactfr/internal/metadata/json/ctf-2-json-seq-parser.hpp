@@ -8,9 +8,9 @@
 
 #include <optional>
 #include <string_view>
-#include <boost/uuid/uuid.hpp>
 
 #include <yactfr/aliases.hpp>
+#include <yactfr/uuid.hpp>
 #include <yactfr/metadata/trace-type.hpp>
 #include <yactfr/metadata/dst.hpp>
 
@@ -52,7 +52,7 @@ public:
     /*
      * Returns the UUID of the metadata stream.
      */
-    const std::optional<boost::uuids::uuid>& metadataStreamUuid() const noexcept
+    const std::optional<Uuid>& metadataStreamUuid() const noexcept
     {
         return _metadataStreamUuid;
     }
@@ -149,7 +149,7 @@ private:
     TraceType::Up _traceType;
 
     // metadata stream UUID
-    std::optional<boost::uuids::uuid> _metadataStreamUuid;
+    std::optional<Uuid> _metadataStreamUuid;
 
     // current pseudo trace type
     std::optional<PseudoTraceType> _pseudoTraceType;

@@ -45,7 +45,7 @@ ClockOrigin::ClockOrigin(std::string name, std::string uid) :
 
 ClockType::ClockType(std::optional<std::string> id, std::optional<std::string> ns,
                      std::optional<std::string> name, std::optional<std::string> uid,
-                     std::optional<boost::uuids::uuid> origUuid, unsigned long long freq,
+                     std::optional<Uuid> origUuid, unsigned long long freq,
                      std::optional<std::string> descr, std::optional<ClockOrigin> orig,
                      std::optional<Cycles> prec, std::optional<Cycles> accuracy,
                      const ClockOffset& offsetFromOrig, MapItem::Up attrs) :

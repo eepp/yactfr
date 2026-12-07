@@ -10,7 +10,6 @@
 #include <string>
 #include <unordered_set>
 #include <optional>
-#include <boost/uuid/uuid.hpp>
 
 #include "metadata/fwd.hpp"
 #include "metadata/dt.hpp"
@@ -30,6 +29,7 @@
 #include "metadata/opt-type.hpp"
 #include "elem-visitor.hpp"
 #include "aliases.hpp"
+#include "uuid.hpp"
 
 namespace yactfr {
 namespace internal {
@@ -1661,7 +1661,7 @@ class MetadataStreamUuidElement final :
     friend class internal::VmPos;
 
 private:
-    explicit MetadataStreamUuidElement() : //-V730
+    explicit MetadataStreamUuidElement() :
         Element {Kind::MetadataStreamUuid}
     {
     }
@@ -1673,13 +1673,13 @@ public:
     }
 
     /// Decoded UUID.
-    const boost::uuids::uuid& uuid() const noexcept
+    const Uuid& uuid() const noexcept
     {
         return _uuid;
     }
 
 private:
-    boost::uuids::uuid _uuid;
+    Uuid _uuid;
 };
 
 /*!

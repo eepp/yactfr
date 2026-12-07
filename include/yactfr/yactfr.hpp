@@ -70,5 +70,6 @@
 #include "metadata/vl-int-type.hpp"
 #include "mmap-file-view-factory.hpp"
 #include "text-parse-error.hpp"
+#include "uuid.hpp"
 
 #endif // YACTFR_YACTFR_HPP

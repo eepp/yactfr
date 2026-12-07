@@ -84,23 +84,20 @@ void Ctf2JsonSeqParser::_parseFrag(const std::string_view frag, const Index inde
 
 namespace {
 
-namespace buuids = boost::uuids;
-
 /*
  * Returns the UUID of the JSON object value `jsonObjVal`, or
  * `std::nullopt` if there's no such property.
  */
-std::optional<buuids::uuid> uuidOfObj(const JsonObjVal& jsonObjVal)
+std::optional<Uuid> uuidOfObj(const JsonObjVal& jsonObjVal)
 {
     if (const auto jsonUuidVal = jsonObjVal[strs::uuid]) {
-        buuids::uuid uuid;
-        auto it = uuid.begin();
+        Uuid::Bytes bytes;
 
-        for (auto i = 0U; i < uuid.static_size(); ++i, ++it) {
-            *it = *jsonUuidVal->asArray()[i].asUInt();
+        for (auto i = 0U; i < bytes.size(); ++i) {
+            bytes[i] = static_cast<Uuid::Value>(*jsonUuidVal->asArray()[i].asUInt());
         }
 
-        return uuid;
+        return Uuid {bytes};
     }
 
     return std::nullopt;

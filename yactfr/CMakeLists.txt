@@ -84,6 +84,7 @@ add_library (
     mmap-file-view-factory.cpp
     text-loc.cpp
     text-parse-error.cpp
+    uuid.cpp
 )
 set_target_properties (
     yactfr
@@ -101,9 +102,13 @@ target_include_directories (
         "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
-# public headers require C++17 and include Boost headers
+# public headers require C++17
 target_compile_features (yactfr PUBLIC cxx_std_17)
-target_link_libraries (yactfr PUBLIC Boost::boost)
+
+# Boost is only a private, build-time dependency (header-only
+# libraries); `$<BUILD_INTERFACE:...>` keeps it out of the exported
+# targets, even for a static library.
+target_link_libraries (yactfr PRIVATE "$<BUILD_INTERFACE:Boost::boost>")
 
 # include-what-you-use
 option (

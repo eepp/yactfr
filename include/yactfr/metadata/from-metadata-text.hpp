@@ -6,10 +6,11 @@
 #ifndef YACTFR_METADATA_FROM_METADATA_TEXT_HPP
 #define YACTFR_METADATA_FROM_METADATA_TEXT_HPP
 
+#include <optional>
 #include <utility>
 #include <string_view>
-#include <boost/uuid/uuid.hpp>
 
+#include "../uuid.hpp"
 #include "trace-type.hpp"
 
 namespace yactfr {
@@ -25,7 +26,7 @@ Pair of:
 -# \link TraceType Trace type\endlink
 -# Optional metadata stream UUID
 */
-using FromMetadataTextReturn = std::pair<TraceType::Up, std::optional<boost::uuids::uuid>>;
+using FromMetadataTextReturn = std::pair<TraceType::Up, std::optional<Uuid>>;
 
 /*!
 @brief

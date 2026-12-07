@@ -18,9 +18,9 @@
 #include <string>
 #include <string_view>
 #include <tuple>
-#include <boost/uuid/uuid.hpp>
 
 #include <yactfr/aliases.hpp>
+#include <yactfr/uuid.hpp>
 #include <yactfr/metadata/trace-type.hpp>
 #include <yactfr/metadata/dl-array-type.hpp>
 #include <yactfr/metadata/aliases.hpp>
@@ -70,7 +70,7 @@ public:
      * Returns the UUID of the metadata stream which, for CTF 1.8, is
      * the trace UID as a UUID canonical textual representation.
      */
-    std::optional<boost::uuids::uuid> metadataStreamUuid() const noexcept;
+    std::optional<Uuid> metadataStreamUuid() const noexcept;
 
 private:
     /*
@@ -1000,12 +1000,6 @@ private:
      * `TextParseError` if any is found.
      */
     static void _checkDupAttr(const _tAttrs& attrs);
-
-    /*
-     * Returns a UUID object from the canonical textual representation
-     * `str`, or `std::nullopt` if the conversion fails for any reason.
-     */
-    [[ nodiscard ]] static std::optional<boost::uuids::uuid> _uuidFromStr(const std::string& str);
 
     template <typename FlIntTypeT>
     void _validateFlIntTypeMappings(Size len, const TextLocation& loc,

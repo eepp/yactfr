@@ -20,6 +20,7 @@
 #include <yactfr/data-src-factory.hpp>
 #include <yactfr/elem.hpp>
 #include <yactfr/elem-seq-it.hpp>
+#include <yactfr/uuid.hpp>
 #include <yactfr/decoding-errors.hpp>
 
 #include "proc.hpp"
@@ -436,8 +437,8 @@ public:
     // current event record type procedure
     const ErProc *curErProc = nullptr;
 
-    // metadata stream UUID
-    boost::uuids::uuid metadataStreamUuid;
+    // bytes of the metadata stream UUID being decoded
+    Uuid::Bytes metadataStreamUuid;
 
     // current packet expected total length (bits)
     Size curExpectedPktTotalLenBits;
@@ -960,14 +961,14 @@ private:
 
         // byte order doesn't matter for a single byte
         this->_execReadStdFlInt<std::uint8_t, ByteOrder::Little, false>(_pos.nextInstr());
-        _pos.metadataStreamUuid.data[16 - _pos.stackTop().rem] = static_cast<std::uint8_t>(_pos.lastIntVal.u);
+        _pos.metadataStreamUuid[Uuid::length - _pos.stackTop().rem] = static_cast<Uuid::Value>(_pos.lastIntVal.u);
         --_pos.stackTop().rem;
         return true;
     }
 
     bool _stateSetMetadataStreamUuid()
     {
-        _pos.elems.metadataStreamUuid._uuid = _pos.metadataStreamUuid;
+        _pos.elems.metadataStreamUuid._uuid = Uuid {_pos.metadataStreamUuid};
         this->_updateItForUser(_pos.elems.metadataStreamUuid);
         _pos.setParentStateAndStackPop();
         return true;
@@ -1031,10 +1032,10 @@ private:
         if (this->_stateReadBytes()) {
             // new UUID bytes
             const auto sectionSize = _pos.elems.rawData.size();
-            const auto startIndex = 16 - _pos.stackTop().rem - sectionSize;
+            const auto startIndex = Uuid::length - _pos.stackTop().rem - sectionSize;
 
             std::copy(_pos.elems.rawData.begin(), _pos.elems.rawData.end(),
-                      &_pos.metadataStreamUuid.data[startIndex]);
+                      _pos.metadataStreamUuid.begin() + startIndex);
 
             return true;
         } else {

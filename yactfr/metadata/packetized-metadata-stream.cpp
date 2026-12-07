@@ -9,7 +9,7 @@
 namespace yactfr {
 
 PacketizedMetadataStream::PacketizedMetadataStream(std::string text, const Size pktCount,
-                                                   const ByteOrder bo, boost::uuids::uuid uuid) :
+                                                   const ByteOrder bo, Uuid uuid) :
     MetadataStream {std::move(text)},
     _pktCount {pktCount},
     _bo {bo},

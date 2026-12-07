@@ -8,7 +8,6 @@
 #include <iostream>
 #include <fstream>
 #include <yactfr/yactfr.hpp>
-#include <boost/uuid/uuid_io.hpp>
 
 int main(const int argc, const char * const argv[])
 {

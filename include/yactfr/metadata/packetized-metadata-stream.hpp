@@ -9,9 +9,9 @@
 #include <istream>
 #include <memory>
 #include <string>
-#include <boost/uuid/uuid.hpp>
 
 #include "../aliases.hpp"
+#include "../uuid.hpp"
 #include "bo.hpp"
 #include "metadata-stream.hpp"
 
@@ -30,7 +30,7 @@ class PacketizedMetadataStream final :
 
 private:
     explicit PacketizedMetadataStream(std::string text, Size pktCount, ByteOrder bo,
-                                      boost::uuids::uuid uuid);
+                                      Uuid uuid);
 
 public:
     ~PacketizedMetadataStream() = default;
@@ -64,7 +64,7 @@ public:
     The only purpose of this UUID is to make sure all the metadata
     stream packets are part of the same stream.
     */
-    const boost::uuids::uuid& uuid() const noexcept
+    const Uuid& uuid() const noexcept
     {
         return _uuid;
     }
@@ -72,7 +72,7 @@ public:
 private:
     const Size _pktCount;
     const ByteOrder _bo;
-    const boost::uuids::uuid _uuid;
+    const Uuid _uuid;
 };
 
 } // namespace yactfr

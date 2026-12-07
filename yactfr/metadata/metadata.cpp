@@ -12,8 +12,6 @@
 #include <array>
 #include <optional>
 #include <boost/endian/conversion.hpp>
-#include <boost/uuid/nil_generator.hpp>
-#include <boost/uuid/uuid_io.hpp>
 
 #include <yactfr/io-error.hpp>
 #include <yactfr/metadata/metadata-stream.hpp>
@@ -22,7 +20,6 @@
 #include <yactfr/metadata/invalid-metadata-stream.hpp>
 
 namespace bendian = boost::endian;
-namespace buuids = boost::uuids;
 
 namespace yactfr {
 namespace internal {
@@ -98,7 +95,7 @@ public:
         std::abort();
     }
 
-    const buuids::uuid& uuid() const noexcept
+    const Uuid& uuid() const noexcept
     {
         return _uuid;
     }
@@ -205,13 +202,12 @@ private:
     bool _isPacketized = false;
     std::string _text;
     Size _pktCount = 0;
-    buuids::uuid _uuid;
+    Uuid _uuid;
     bendian::order _bo = bendian::order::native;
 };
 
 MetadataStreamDecoder::MetadataStreamDecoder(std::istream& stream) :
-    _stream {&stream},
-    _uuid {buuids::nil_generator {}()}
+    _stream {&stream}
 {
     // fail now if the stream is already in a failing state
     if (stream.fail() || stream.bad()) {
@@ -436,11 +432,9 @@ void MetadataStreamDecoder::_readPacketized()
 
             if (_pktCount == 0) {
                 // use the UUID of the first packet as the UUID
-                std::copy(header->uuid, header->uuid + 16, _uuid.begin());
+                _uuid = Uuid {header->uuid};
             } else {
-                buuids::uuid uuid;
-
-                std::copy(header->uuid, header->uuid + 16, uuid.begin());
+                const Uuid uuid {header->uuid};
 
                 if (uuid != _uuid) {
                     std::ostringstream ss;

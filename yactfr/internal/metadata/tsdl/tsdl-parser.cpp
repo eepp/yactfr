@@ -9,8 +9,6 @@
 #include <limits>
 #include <variant>
 #include <type_traits>
-#include <boost/uuid/uuid.hpp>
-#include <boost/uuid/string_generator.hpp>
 #include <boost/algorithm/string/predicate.hpp>
 #include <boost/range/adaptor/reversed.hpp>
 
@@ -468,15 +466,6 @@ void TsdlParser::_throwMissingAttr(const std::string& name, const TextLocation& 
     throwTextParseError(ss.str(), loc);
 }
 
-std::optional<boost::uuids::uuid> TsdlParser::_uuidFromStr(const std::string& str)
-{
-    try {
-        return boost::uuids::string_generator {}(str);
-    } catch (const std::runtime_error&) {
-        return std::nullopt;
-    }
-}
-
 namespace {
 
 struct PseudoDataLocBase
@@ -813,7 +802,7 @@ TsdlParser::TsdlParser(const std::string_view str) :
     this->_parseMetadata();
 }
 
-std::optional<boost::uuids::uuid> TsdlParser::metadataStreamUuid() const noexcept
+std::optional<Uuid> TsdlParser::metadataStreamUuid() const noexcept
 {
     assert(_pseudoTraceType);
 
@@ -821,7 +810,7 @@ std::optional<boost::uuids::uuid> TsdlParser::metadataStreamUuid() const noexcep
         return std::nullopt;
     }
 
-    return TsdlParser::_uuidFromStr(*_pseudoTraceType->uid());
+    return Uuid::fromString(*_pseudoTraceType->uid());
 }
 
 void TsdlParser::_parseMetadata()
@@ -1741,7 +1730,7 @@ void TsdlParser::_parseClkTypeBlock()
     std::string name;
     std::optional<std::string> descr;
     std::optional<std::string> uuidStr;
-    std::optional<boost::uuids::uuid> uuid;
+    std::optional<Uuid> uuid;
     auto freq = 1'000'000'000ULL;
     std::optional<Cycles> prec;
     auto offsetSecs = 0LL;
@@ -1758,7 +1747,7 @@ void TsdlParser::_parseClkTypeBlock()
         } else if (attr.name == "uuid") {
             const auto& attrUuidStr = attr.strVal();
 
-            uuid = TsdlParser::_uuidFromStr(attrUuidStr);
+            uuid = Uuid::fromString(attrUuidStr);
 
             if (!uuid) {
                 std::ostringstream ss;
@@ -1984,7 +1973,7 @@ void TsdlParser::_parseTraceTypeBlock()
         } else if (attr.name == "uuid") {
             const auto& attrUuidStr = attr.strVal();
 
-            if (attrUuidStr.size() != 36 || !TsdlParser::_uuidFromStr(attrUuidStr)) {
+            if (!Uuid::isValidString(attrUuidStr)) {
                 std::ostringstream ss;
 
                 ss << "Malformed `uuid` attribute: `" << attrUuidStr << "`.";

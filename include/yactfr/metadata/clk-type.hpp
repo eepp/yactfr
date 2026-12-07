@@ -10,8 +10,8 @@
 #include <memory>
 #include <utility>
 #include <optional>
-#include <boost/uuid/uuid.hpp>
 
+#include "../uuid.hpp"
 #include "aliases.hpp"
 #include "clk-offset.hpp"
 #include "clk-orig.hpp"
@@ -86,7 +86,7 @@ public:
                        std::optional<std::string> nameSpace,
                        std::optional<std::string> name,
                        std::optional<std::string> uid,
-                       std::optional<boost::uuids::uuid> originalUuid,
+                       std::optional<Uuid> originalUuid,
                        unsigned long long frequency, std::optional<std::string> description,
                        std::optional<ClockOrigin> origin, std::optional<Cycles> precision,
                        std::optional<Cycles> accuracy, const ClockOffset& offsetFromOrigin,
@@ -146,7 +146,7 @@ public:
     This is only relevant when the TraceType::majorVersion() method for
     the trace type containing this clock type returns&nbsp;1.
     */
-    const std::optional<boost::uuids::uuid>& originalUuid() const noexcept
+    const std::optional<Uuid>& originalUuid() const noexcept
     {
         return _origUuid;
     }
@@ -269,7 +269,7 @@ private:
     const std::optional<std::string> _ns;
     const std::optional<std::string> _name;
     const std::optional<std::string> _uid;
-    std::optional<boost::uuids::uuid> _origUuid;
+    std::optional<Uuid> _origUuid;
     const unsigned long long _freq;
     const std::optional<std::string> _descr;
     const std::optional<ClockOrigin> _orig;
