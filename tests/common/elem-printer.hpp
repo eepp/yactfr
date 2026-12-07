@@ -6,6 +6,8 @@
 #ifndef YACTFR_TESTS_ELEM_PRINTER_HPP
 #define YACTFR_TESTS_ELEM_PRINTER_HPP
 
+#include <algorithm>
+#include <stdexcept>
 #include <string>
 #include <iomanip>
 #include <ostream>
@@ -308,6 +310,27 @@ private:
     template <typename VarBegElemT>
     void _visitVarBegElem(const VarBegElemT& elem, const char * const id)
     {
+        /*
+         * Check that the selected option is one of the variant type
+         * and that its selector ranges contain the selector value.
+         */
+        {
+            const auto& opts = elem.type().options();
+            const auto& typeOpt = elem.typeOption();
+
+            if (std::none_of(opts.begin(), opts.end(), [&typeOpt](const auto& opt) {
+                return opt.get() == &typeOpt;
+            })) {
+                throw std::runtime_error {"Selected variant option isn't part of the variant type"};
+            }
+
+            if (!typeOpt.selectorRanges().contains(elem.selectorValue())) {
+                throw std::runtime_error {
+                    "Selector ranges of selected variant option don't contain the selector value"
+                };
+            }
+        }
+
         this->_visitDataElem(elem, id);
         *_os << ':' << elem.selectorValue() << " {\n";
         ++_indentLevel;

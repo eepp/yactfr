@@ -1822,12 +1822,13 @@ private:
         const auto uSelVal = _pos.savedVal(beginReadVarInstr.selPos());
         const auto selVal = static_cast<typename ReadVarInstrT::Opt::Val>(uSelVal);
 
-        if (const auto proc = beginReadVarInstr.procForSelVal(selVal)) {
+        if (const auto opt = beginReadVarInstr.optForSelVal(selVal)) {
             Vm::_setDataElemFromInstr(elem, instr);
             elem._selVal = selVal;
+            elem._opt = &opt->opt();
             this->_updateItForUser(elem);
             _pos.gotoNextInstr();
-            _pos.stackPush(proc);
+            _pos.stackPush(&opt->proc());
             _pos.state(VmState::ExecInstr);
         } else {
             if constexpr (std::is_signed_v<typename ReadVarInstrT::Opt::Val>) {

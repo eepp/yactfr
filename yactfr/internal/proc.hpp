@@ -1647,11 +1647,11 @@ public:
         return _opts;
     }
 
-    const Proc *procForSelVal(const typename Opt::Val selVal) const noexcept
+    const Opt *optForSelVal(const typename Opt::Val selVal) const noexcept
     {
         for (auto& opt : _opts) {
             if (opt.contains(selVal)) {
-                return &opt.proc();
+                return &opt;
             }
         }
 
