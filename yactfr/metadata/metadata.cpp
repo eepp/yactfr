@@ -9,9 +9,9 @@
 #include <vector>
 #include <cassert>
 #include <cstdint>
+#include <cstring>
 #include <array>
 #include <optional>
-#include <boost/endian/conversion.hpp>
 
 #include <yactfr/io-error.hpp>
 #include <yactfr/metadata/metadata-stream.hpp>
@@ -19,7 +19,7 @@
 #include <yactfr/metadata/packetized-metadata-stream.hpp>
 #include <yactfr/metadata/invalid-metadata-stream.hpp>
 
-namespace bendian = boost::endian;
+#include "../internal/bo-utils.hpp"
 
 namespace yactfr {
 namespace internal {
@@ -86,13 +86,7 @@ public:
 
     ByteOrder bo() const noexcept
     {
-        if (_bo == bendian::order::little) {
-            return ByteOrder::Little;
-        } else if (_bo == bendian::order::big) {
-            return ByteOrder::Big;
-        }
-
-        std::abort();
+        return _bo;
     }
 
     const Uuid& uuid() const noexcept
@@ -203,7 +197,7 @@ private:
     std::string _text;
     Size _pktCount = 0;
     Uuid _uuid;
-    bendian::order _bo = bendian::order::native;
+    ByteOrder _bo = nativeBo;
 };
 
 MetadataStreamDecoder::MetadataStreamDecoder(std::istream& stream) :
@@ -243,17 +237,15 @@ MetadataStreamDecoder::MetadataStreamDecoder(std::istream& stream) :
         throw IOError {"Cannot read metadata stream."};
     }
 
-    if (const auto magic = reinterpret_cast<const std::uint32_t *>(magicBuf.data());
-            *magic == _pktMagic) {
-        _bo = bendian::order::native;
-        _isPacketized = true;
-    } else if (bendian::endian_reverse(*magic) == _pktMagic) {
-        if (bendian::order::native == bendian::order::big) {
-            _bo = bendian::order::little;
-        } else {
-            _bo = bendian::order::big;
-        }
+    std::uint32_t magic;
 
+    std::memcpy(&magic, magicBuf.data(), sizeof magic);
+
+    if (magic == _pktMagic) {
+        _bo = nativeBo;
+        _isPacketized = true;
+    } else if (byteSwap(magic) == _pktMagic) {
+        _bo = nativeBo == ByteOrder::Big ? ByteOrder::Little : ByteOrder::Big;
         _isPacketized = true;
     }
 
@@ -281,11 +273,7 @@ bool MetadataStreamDecoder::_readItem(T& item)
         return false;
     }
 
-    if (_bo == bendian::order::little) {
-        item = bendian::little_to_native(item);
-    } else {
-        item = bendian::big_to_native(item);
-    }
+    item = toNativeBo(_bo, item);
 
     _curOffset += sizeof item;
     return true;
