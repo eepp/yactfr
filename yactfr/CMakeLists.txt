@@ -105,11 +105,6 @@ target_include_directories (
 # public headers require C++17
 target_compile_features (yactfr PUBLIC cxx_std_17)
 
-# Boost is only a private, build-time dependency (header-only
-# libraries); `$<BUILD_INTERFACE:...>` keeps it out of the exported
-# targets, even for a static library.
-target_link_libraries (yactfr PRIVATE "$<BUILD_INTERFACE:Boost::boost>")
-
 # include-what-you-use
 option (
     OPT_ENABLE_IWYU

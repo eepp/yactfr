@@ -530,10 +530,11 @@ array item.
 The VM decodes "`standard`" fixed-length integers, that is, integers
 which are at least aligned on a byte and have lengths of 8, 16, 32, or
 64, using the inline functions in `std-fl-int-reader.hpp`. Those use
-`std::memcpy()` with a length known at build time and `Boost.Endian`
-which generate efficient CPU instructions the last time I checked. Those
-fixed-length integers are typically the most commonly found in a data
-stream.
+`std::memcpy()` with a length known at build time and the byte swapping
+built-ins of GCC and Clang (see `bo-utils.hpp`) which generate
+efficient CPU instructions (`bswap` or `movbe` on x86-64, for example).
+Those fixed-length integers are typically the most commonly found in a
+data stream.
 
 The VM decodes all the other fixed-length integers with the functions
 of `fl-int-reader.hpp`. This file contains a function template of which

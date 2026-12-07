@@ -63,9 +63,6 @@ if (EXISTS "${PROJECT_SOURCE_DIR}/.git")
     )
 endif()
 
-# check for Boost (private, build-time dependency of the library)
-find_package (Boost 1.70 REQUIRED)
-
 # standard installation directories
 include (GNUInstallDirs)
 
