@@ -9,8 +9,6 @@
 #include <limits>
 #include <variant>
 #include <type_traits>
-#include <boost/algorithm/string/predicate.hpp>
-#include <boost/range/adaptor/reversed.hpp>
 
 #include <yactfr/metadata/fl-float-type.hpp>
 #include <yactfr/metadata/nt-str-type.hpp>
@@ -1856,7 +1854,9 @@ void TsdlParser::_parseClkTypeBlock()
 
             if (entry) {
                 if (const auto entryVal = std::get_if<std::string>(entry)) {
-                    if (boost::algorithm::starts_with(*entryVal, "lttng-")) {
+                    static constexpr std::string_view lttngPrefix {"lttng-"};
+
+                    if (entryVal->compare(0, lttngPrefix.size(), lttngPrefix) == 0) {
                         return ClockOrigin {};
                     }
                 }
@@ -2775,7 +2775,9 @@ PseudoDt::Up TsdlParser::_parseArraySubscripts(PseudoDt::Up innerPseudoDt)
      * At this point, `innerPseudoDt` is the null-terminated string type
      * in the example above.
      */
-    for (const auto& lenDescr : boost::adaptors::reverse(lenDescrs)) {
+    for (auto it = lenDescrs.crbegin(); it != lenDescrs.crend(); ++it) {
+        const auto& lenDescr = *it;
+
         if (const auto arrayLen = std::get_if<Size>(&lenDescr.len)) {
             innerPseudoDt = std::make_unique<PseudoSlArrayType>(*arrayLen,
                                                                 std::move(innerPseudoDt), nullptr,
